@@ -1,9 +1,12 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { BUSINESS } from "@/lib/owner-content";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Tranquility — Outdoor restaurant & catering, Malamulele";
+const APP_NAME = `${BUSINESS.name} — Malamulele`;
+const DESCRIPTION =
+  "Outdoor restaurant and catering on Rixile Street, Malamulele, Limpopo. Ribs, wings and chips, pizza and African cuisine. Rated 4.6 on Google. Open Monday to Saturday. Call 081 759 1045.";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -11,15 +14,13 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: APP_NAME },
-      {
-        name: "description",
-        content:
-          "Tranquility Outdoor and Catering on Rixile Street, Malamulele. Outdoor tables, takeaway, delivery, and functions. Book on WhatsApp — 081 759 1045.",
-      },
+      { name: "description", content: DESCRIPTION },
+      { name: "robots", content: "index, follow" },
       { name: "theme-color", content: "#14241C" },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "canonical", href: `${BUSINESS.publicUrl}/` },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
