@@ -1,162 +1,116 @@
+import { BOOKING_TIMES, BUSINESS, HOURS, MAPS_URL } from "./owner-content";
+import { hoursStatus, isClosedOnDate, openingHoursSpecification } from "./hours";
+
+export { BOOKING_TIMES };
+
+/** Short-hand used by the page. Every value comes from owner-content.ts. */
 export const PLACE = {
-  name: "Tranquility",
-  legal: "Tranquility Outdoor and Catering",
-  street: "Rixile Street",
-  town: "Malamulele",
-  code: "0982",
-  region: "Limpopo",
-  phoneDisplay: "081 759 1045",
-  phoneE164: "27817591045",
-  rating: "4.7",
-  reviews: 48,
-  priceUsual: "R50–R100",
-  priceFull: "R150–R200",
+  name: BUSINESS.short,
+  fullName: BUSINESS.name,
+  legal: BUSINESS.legal,
+  street: BUSINESS.street,
+  town: BUSINESS.town,
+  code: BUSINESS.postalCode,
+  region: BUSINESS.region,
+  phoneDisplay: BUSINESS.phoneDisplay,
+  phoneE164: BUSINESS.phoneTel.replace("+", ""),
+  rating: BUSINESS.rating,
+  reviews: BUSINESS.ratingCount,
+  priceUsual: BUSINESS.priceRange,
 } as const;
 
-export const MAPS =
-  "https://www.google.com/maps/search/?api=1&query=Tranquility+Outdoor+And+Catering+Rixile+Street+Malamulele";
+export const MAPS = MAPS_URL;
 
 export function whatsappLink(text: string) {
-  return `https://wa.me/${PLACE.phoneE164}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${BUSINESS.phoneWa}?text=${encodeURIComponent(text)}`;
 }
 
-export const PLATES = [
-  {
-    name: "Ribs & chips",
-    kicker: "Named by guests",
-    copy: "The plate people send their friends for. Char, glaze, and a proper pile of chips.",
-    image: "/photos/ribs.jpg",
-    alt: "Charred ribs and chips on a ceramic plate outdoors",
-  },
-  {
-    name: "Wings & chips",
-    kicker: "Named by guests",
-    copy: "Crisp wings, hot chips, sauce on the side. The lunch that keeps showing up in reviews.",
-    image: "/photos/wings.jpg",
-    alt: "Fried chicken wings and chips on a wooden outdoor table",
-  },
-  {
-    name: "Fish on the fire",
-    kicker: "The other reason",
-    copy: "Grilled or fried, as the kitchen has it that day. Lemon, chips, and something green beside it.",
-    image: "/photos/fish.jpg",
-    alt: "Whole grilled fish with lemon, chips and slaw",
-  },
-] as const;
+export function openStatus(date = new Date()) {
+  return hoursStatus(HOURS, date);
+}
 
-export const WAYS = [
-  {
-    title: "Sit outside",
-    copy: "Tables in the open air on Rixile Street. Come for one plate, or hold the table if you are more than a few.",
-  },
-  {
-    title: "Take it with you",
-    copy: "Most guests spend between R50 and R100. Takeaway is how a lot of Malamulele already eats here.",
-  },
-  {
-    title: "Have it sent",
-    copy: "Delivery for lunch, and for the fuller orders that land closer to R150–R200.",
-  },
-  {
-    title: "Bring the kitchen",
-    copy: "Weddings, funerals, church, work, and the family yard. The same food, set up where the people are.",
-  },
-] as const;
+export function closedOn(iso: string) {
+  return isClosedOnDate(HOURS, iso);
+}
 
-export const OCCASIONS = [
-  { id: "family", label: "Family", line: "A reunion, a Sunday, a long lunch." },
-  { id: "wedding", label: "Wedding", line: "The meal around the vows." },
-  { id: "traditional", label: "Traditional", line: "A ceremony that needs a full kitchen." },
-  { id: "funeral", label: "Funeral", line: "Quiet, on time, and enough for everyone." },
-  { id: "church", label: "Church", line: "A service, a conference, a gathering." },
-  { id: "work", label: "Work", line: "A proper lunch for the office or site." },
-  { id: "birthday", label: "Birthday", line: "From a small yard to a full tent." },
-] as const;
+/** Restaurant structured data (schema.org) built only from verified content. */
+export function restaurantSchema() {
+  const url = `${BUSINESS.publicUrl}/`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: BUSINESS.name,
+    url,
+    image: `${BUSINESS.publicUrl}/og.jpg`,
+    logo: `${BUSINESS.publicUrl}/images/logo.webp`,
+    description: BUSINESS.line,
+    telephone: BUSINESS.phoneIntl,
+    servesCuisine: "African",
+    priceRange: BUSINESS.priceRange,
+    hasMap: MAPS_URL,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: `${BUSINESS.street}, ${BUSINESS.suburb}`,
+      addressLocality: BUSINESS.town,
+      postalCode: BUSINESS.postalCode,
+      addressRegion: BUSINESS.region,
+      addressCountry: BUSINESS.country,
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: BUSINESS.geo.lat,
+      longitude: BUSINESS.geo.lng,
+    },
+    openingHoursSpecification: openingHoursSpecification(HOURS),
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: BUSINESS.rating,
+      reviewCount: BUSINESS.ratingCount,
+      bestRating: "5",
+    },
+    amenityFeature: [
+      { "@type": "LocationFeatureSpecification", name: "Outdoor seating", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Takeaway", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Wheelchair accessible entrance", value: true },
+    ],
+    sameAs: [MAPS_URL],
+  };
+}
 
-export const SERVICES = [
-  { id: "tables", label: "At our tables", line: "The function comes to Rixile Street." },
-  { id: "travel", label: "We travel", line: "Buffet set up at your place." },
-  { id: "drop", label: "Drop-off", line: "Platters. You host." },
-] as const;
-
-export const FIRE = ["Ribs", "Wings", "Fish", "Chips", "Pap & veg", "Salad"] as const;
-
-export const TIMES = [
-  "11:30",
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "17:00",
-  "17:30",
-  "18:00",
-  "18:30",
-  "19:00",
-] as const;
-
-export const PARTIES = [1, 2, 3, 4, 5, 6, 8, 10, 12] as const;
-
-export const VOICES = [
-  {
-    name: "Mkateko Maluleke",
-    when: "October 2023 · Lunch",
-    quote:
-      "Every dish was packed with flavour and beautifully presented. The staff stayed attentive, and the room felt warm. For R50–R100 a person, it was exceptional value.",
-  },
-  {
-    name: "Masana",
-    when: "February 2025 · Takeaway",
-    quote: "The service was prompt and highly efficient. The food tastes delicious.",
-  },
-  {
-    name: "Mixo Dexter",
-    when: "Lunch · R50–R100",
-    quote:
-      "I highly recommend the wings and chips, and the ribs and chips. Both were outstanding.",
-  },
-  {
-    name: "Mikateko",
-    when: "January 2025 · Delivery",
-    quote:
-      "Food, service and atmosphere all at a five. Asked for again: ribs, wings and chips.",
-  },
-] as const;
-
-export type OccasionId = (typeof OCCASIONS)[number]["id"];
-export type ServiceId = (typeof SERVICES)[number]["id"];
-export type FireItem = (typeof FIRE)[number];
-
-export function functionMessage(input: {
+export type CateringInput = {
   name: string;
-  occasion: OccasionId;
-  service: ServiceId;
-  guests: number;
+  occasion: string;
+  place: string;
+  guests: string;
   date: string;
-  fire: FireItem[];
+  dishes: string[];
   note: string;
-}) {
-  const occasion = OCCASIONS.find((item) => item.id === input.occasion)?.label;
-  const service = SERVICES.find((item) => item.id === input.service)?.label;
-  const when = input.date
-    ? new Date(input.date + "T12:00:00").toLocaleDateString("en-ZA", {
+};
+
+function longDate(date: string, weekday: boolean) {
+  return date
+    ? new Date(date + "T12:00:00").toLocaleDateString("en-ZA", {
+        ...(weekday ? { weekday: "long" as const } : {}),
         day: "numeric",
         month: "long",
-        year: "numeric",
+        ...(weekday ? {} : { year: "numeric" as const }),
       })
     : "Date still open";
+}
+
+export function cateringMessage(input: CateringInput) {
   const lines = [
-    "Avuxeni Tranquility — function brief",
+    "Avuxeni Tranquility — catering enquiry",
     "",
     `Name: ${input.name.trim() || "—"}`,
-    `Occasion: ${occasion}`,
-    `Service: ${service}`,
-    `Guests: ${input.guests}`,
-    `Date: ${when}`,
-    `On the table: ${input.fire.length ? input.fire.join(", ") : "Kitchen’s choice"}`,
+    `Occasion: ${input.occasion}`,
+    `Where: ${input.place}`,
+    `Approximate guests: ${input.guests.trim() || "Not sure yet"}`,
+    `Date: ${longDate(input.date, false)}`,
+    `Interested in: ${input.dishes.length ? input.dishes.join(", ") : "Open to suggestions"}`,
   ];
   if (input.note.trim()) lines.push(`Note: ${input.note.trim()}`);
-  lines.push("", "Please confirm if you can take this.");
+  lines.push("", "Please let me know if you can do this and what it would cost.");
   return lines.join("\n");
 }
 
@@ -167,18 +121,11 @@ export function tableMessage(input: {
   party: number;
   note: string;
 }) {
-  const when = input.date
-    ? new Date(input.date + "T12:00:00").toLocaleDateString("en-ZA", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      })
-    : "Date still open";
   const lines = [
     "Avuxeni Tranquility — table request",
     "",
     `Name: ${input.name.trim() || "—"}`,
-    `When: ${when} at ${input.time}`,
+    `When: ${longDate(input.date, true)} at ${input.time}`,
     `Party: ${input.party}`,
     "Seating: Outdoor",
   ];
